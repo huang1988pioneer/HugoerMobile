@@ -15,7 +15,7 @@ struct ContentBrowserView: View {
                 if let site = appState.activeSite {
                     content(for: site)
                 } else {
-                    NoActiveSiteView()
+                    NoActiveSiteView(icon: "doc.text", detail: "連結後即可瀏覽 content/ 目錄、新增文章與編輯草稿。")
                 }
             }
             .navigationTitle("內容")
@@ -48,7 +48,8 @@ struct ContentBrowserView: View {
                     .lineLimit(1)
             }
             .padding(.horizontal)
-            .padding(.top, 8)
+            .padding(.vertical, 8)
+            .background(HugoerColor.background)
 
             List {
                 if viewModel.isLoading {
@@ -88,7 +89,7 @@ struct ContentBrowserView: View {
                 newPostTitle = ""
                 showNewPostAlert = true
             } label: {
-                Label("＋ 新增文章", systemImage: "square.and.pencil")
+                Label("新增文章", systemImage: "square.and.pencil")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
@@ -138,7 +139,7 @@ private struct ContentRow: View {
     var body: some View {
         HStack {
             Image(systemName: item.isDirectory ? "folder.fill" : (item.isMarkdown ? "doc.text.fill" : "doc"))
-                .foregroundStyle(item.isDirectory ? .blue : .secondary)
+                .foregroundStyle(item.isDirectory ? HugoerColor.accent : Color.secondary)
             VStack(alignment: .leading) {
                 Text(item.name)
                 if !item.isDirectory {

@@ -6,59 +6,64 @@ struct SitesView: View {
     @State private var showSettings = false
     @State private var siteToRemove: SiteProfile?
 
+    let openContent: () -> Void
+
     var body: some View {
         NavigationStack {
             List {
-                if appState.sites.isEmpty {
-                    Section {
-                        VStack(spacing: 12) {
-                            Image(systemName: "server.rack")
-                                .font(.system(size: 40))
-                                .foregroundStyle(HugoerColor.accent)
-                            Text("尚未連結任何 GitHub 網站")
-                                .font(.headline)
-                            Text("點擊下方按鈕，連結你的第一個 Hugo 網站 repo。")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 32)
-                        .listRowSeparator(.hidden)
+                Section {
+                    SiteCover(site: appState.activeSite) {
+                        if appState.activeSite == nil { showConnectSheet = true }
+                        else { openContent() }
                     }
-                } else {
-                    Section("已連結網站") {
-                        ForEach(appState.sites) { site in
-                            SiteRow(site: site, isActive: site.id == appState.activeSiteId)
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    appState.setActive(site)
-                                }
-                                .swipeActions {
-                                    Button("移除", role: .destructive) {
-                                        siteToRemove = site
-                                    }
-                                }
-                        }
-                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
 
-                Section {
-                    Button {
-                        showConnectSheet = true
-                    } label: {
-                        Label("＋ 新增網站", systemImage: "plus.circle.fill")
-                            .font(.headline)
+                if appState.sites.isEmpty {
+                    Section {
+                        SetupRow(icon: "folder", title: "GitHub 儲存庫", detail: "準備網站的 owner/repo 或 GitHub 網址。")
+                        SetupRow(icon: "key", title: "個人存取權杖", detail: "授權此網站的內容、Actions 與 Pages。")
+                    } header: {
+                        Text("連結前準備").font(.headline).foregroundStyle(.primary)
                     }
+                    .listRowBackground(HugoerColor.paper)
+                } else {
+                    Section {
+                        ForEach(appState.sites) { site in
+                            Button { appState.setActive(site) } label: {
+                                SiteRow(site: site, isActive: site.id == appState.activeSiteId)
+                            }
+                            .buttonStyle(.plain)
+                            .swipeActions {
+                                Button("移除", role: .destructive) { siteToRemove = site }
+                            }
+                        }
+                    } header: {
+                        HStack {
+                            Text("已連結網站 · \(appState.sites.count)").font(.headline)
+                            Spacer()
+                            Button { showConnectSheet = true } label: {
+                                Label("新增網站", systemImage: "plus").frame(minHeight: 44)
+                            }
+                        }
+                    }
+                    .listRowBackground(HugoerColor.paper)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(HugoerColor.background)
             .navigationTitle("站台")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Text("Hugoer").font(.system(.title2, design: .serif, weight: .semibold))
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showSettings = true
                     } label: {
-                        Image(systemName: "gearshape")
+                        Image(systemName: "gearshape").accessibilityLabel("設定")
                     }
                 }
             }
@@ -88,6 +93,64 @@ struct SitesView: View {
     }
 }
 
+private struct SiteCover: View {
+    let site: SiteProfile?
+    let action: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Color.clear.aspectRatio(3.15, contentMode: .fit)
+                .overlay { Image("Atlas").resizable().scaledToFill() }
+                .clipped()
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(site.map { "使用中 · \($0.defaultBranch)" } ?? "站台工作區")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(HugoerColor.parchment)
+                Text(site?.repository ?? "連結第一個站台")
+                    .font(.title.bold())
+                Text(site?.fullName ?? "連結 GitHub 上的 Hugo 網站，開始編輯文章與管理部署。")
+                    .font(.subheadline)
+                Button(action: action) {
+                    HStack {
+                        Text(site == nil ? "連結網站" : "開啟網站內容")
+                        Image(systemName: "arrow.right")
+                    }
+                    .font(.subheadline.bold())
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 44)
+                    .background(HugoerColor.parchment, in: Capsule())
+                    .foregroundStyle(HugoerColor.forest)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 6)
+            }
+            .foregroundStyle(.white)
+            .padding(20)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(HugoerColor.forest)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+    }
+}
+
+private struct SetupRow: View {
+    let icon: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon).foregroundStyle(HugoerColor.accent).frame(width: 24)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.subheadline.bold())
+                Text(detail).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+}
+
 private struct SiteRow: View {
     let site: SiteProfile
     let isActive: Bool
@@ -95,9 +158,9 @@ private struct SiteRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
-                Text(site.fullName)
+                Text(site.repository)
                     .font(.headline)
-                Text("分支：\(site.defaultBranch)")
+                Text("\(site.owner) · \(site.defaultBranch)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if !site.pagesUrl.isEmpty {
@@ -122,5 +185,5 @@ private struct SiteRow: View {
 }
 
 #Preview {
-    SitesView().environmentObject(AppState())
+    SitesView(openContent: {}).environmentObject(AppState())
 }

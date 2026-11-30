@@ -25,9 +25,10 @@ targets:
       base:
         INFOPLIST_KEY_CFBundleDisplayName: Hugoer Mobile
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
-        MARKETING_VERSION: "1.2.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "1.3.0"
         CURRENT_PROJECT_VERSION: "1"
-        INFOPLIST_KEY_CFBundleShortVersionString: "1.2.0"
+        INFOPLIST_KEY_CFBundleShortVersionString: "1.3.0"
         INFOPLIST_KEY_CFBundleVersion: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
     scheme:

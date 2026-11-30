@@ -11,7 +11,7 @@ struct ConfigView: View {
                 if let site = appState.activeSite {
                     content(for: site)
                 } else {
-                    NoActiveSiteView()
+                    NoActiveSiteView(icon: "slider.horizontal.3", detail: "連結後即可編輯網站標題、網址與 Hugo 設定檔。")
                 }
             }
             .navigationTitle("設定檔")
@@ -55,6 +55,7 @@ struct ConfigView: View {
                 }
             }
         }
+        .background(HugoerColor.background)
         .refreshable {
             if let token = appState.token(for: site) {
                 await viewModel.load(site: site, token: token)
@@ -202,7 +203,7 @@ private extension View {
     func cardStyle() -> some View {
         self
             .padding()
-            .background(Color(.secondarySystemBackground))
+            .background(HugoerColor.paper)
             .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 }

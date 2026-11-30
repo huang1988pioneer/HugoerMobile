@@ -11,7 +11,7 @@ struct GitHubView: View {
                 if let site = appState.activeSite {
                     content(for: site)
                 } else {
-                    NoActiveSiteView()
+                    NoActiveSiteView(icon: "arrow.triangle.branch", detail: "連結後即可檢查 Pages 狀態、部署網站與查看 Actions 紀錄。")
                 }
             }
             .navigationTitle("GitHub")
@@ -75,7 +75,7 @@ struct GitHubView: View {
                     if viewModel.isDeploying {
                         ProgressView().frame(maxWidth: .infinity)
                     } else {
-                        Label("🚀 立即部署", systemImage: "bolt.fill")
+                        Label("立即部署", systemImage: "bolt.fill")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                     }
@@ -107,6 +107,8 @@ struct GitHubView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(HugoerColor.background)
         .refreshable {
             if let token = appState.token(for: site) {
                 await viewModel.load(site: site, token: token)

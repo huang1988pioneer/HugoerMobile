@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -37,9 +36,9 @@ import com.hugoer.mobile.data.model.ThemeInfo
 import com.hugoer.mobile.ui.common.EmptyState
 
 @Composable
-internal fun ThemesScreen(state: AppUiState, vm: AppViewModel) {
+internal fun ThemesScreen(state: AppUiState, vm: AppViewModel, onConnect: () -> Unit) {
     if (state.activeSiteId == null) {
-        EmptyState("請先連結網站", "主題套用會更新 GitHub 上的 theme 設定值。", null, {})
+        EmptyState("請先連結網站", "主題套用會更新 GitHub 上的 theme 設定值。", "連結網站", onConnect, Icons.Default.Palette)
         return
     }
     var pendingTheme by remember { mutableStateOf<ThemeInfo?>(null) }
@@ -83,7 +82,7 @@ private fun ThemeCard(theme: ThemeInfo, selected: Boolean, onApply: () -> Unit) 
                 Text(theme.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 if (selected) {
                     Spacer(Modifier.weight(1f))
-                    AssistChip(onClick = {}, label = { Text("目前") })
+                    Text("使用中", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                 }
             }
             Text(theme.description, style = MaterialTheme.typography.bodyMedium)

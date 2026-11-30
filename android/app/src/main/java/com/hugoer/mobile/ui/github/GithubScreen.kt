@@ -39,10 +39,10 @@ import com.hugoer.mobile.ui.common.EmptyState
 import com.hugoer.mobile.ui.common.formatDate
 
 @Composable
-internal fun GithubScreen(state: AppUiState, vm: AppViewModel) {
+internal fun GithubScreen(state: AppUiState, vm: AppViewModel, onConnect: () -> Unit) {
     val context = LocalContext.current
     if (state.activeSiteId == null) {
-        EmptyState("請先連結網站", "在這裡查看 repository 權限、Pages 與 Actions。", null, {})
+        EmptyState("請先連結網站", "在這裡查看 repository 權限、Pages 與 Actions。", "連結網站", onConnect, Icons.Default.Cloud)
         return
     }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

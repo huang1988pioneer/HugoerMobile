@@ -67,7 +67,9 @@ struct ConnectSiteView: View {
                 }
             }
         }
-        .navigationTitle("新增網站")
+        .scrollContentBackground(.hidden)
+        .background(HugoerColor.background)
+        .navigationTitle("連結網站")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("取消") { isPresented = false }

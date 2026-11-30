@@ -1,19 +1,32 @@
 import SwiftUI
 
 struct NoActiveSiteView: View {
+    let icon: String
+    let detail: String
+    @State private var connect = false
+
     var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 40))
-                .foregroundStyle(.secondary)
-            Text("尚未選擇作用中的網站")
-                .font(.headline)
-            Text("請先到「站台」分頁連結並選取一個 GitHub 網站。")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Image(systemName: icon)
+                    .font(.title2).foregroundStyle(HugoerColor.accent)
+                    .frame(width: 48, height: 48)
+                    .background(HugoerColor.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
+                Text("請先連結網站").font(.title2.bold())
+                Text(detail).font(.body).foregroundStyle(.secondary)
+                Button("連結網站") { connect = true }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .padding(.top, 4)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+            .background(HugoerColor.paper, in: RoundedRectangle(cornerRadius: 20))
+            .padding()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(HugoerColor.background)
+        .sheet(isPresented: $connect) {
+            NavigationStack { ConnectSiteView(isPresented: $connect) }
+        }
     }
 }

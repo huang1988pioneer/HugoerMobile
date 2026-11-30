@@ -1,8 +1,8 @@
 <resources>
     <style name="Theme.HugoerMobile" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#F7F3EE</item>
-        <item name="android:navigationBarColor">#FFFCF8</item>
+        <item name="android:statusBarColor">#F5F3EB</item>
+        <item name="android:navigationBarColor">#FFFDF6</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowBackground">#F7F3EE</item>
+        <item name="android:windowBackground">#F5F3EB</item>
     </style>
 </resources>

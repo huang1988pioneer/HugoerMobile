@@ -44,12 +44,12 @@ import com.hugoer.mobile.ui.common.EmptyState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ContentScreen(state: AppUiState, vm: AppViewModel) {
+internal fun ContentScreen(state: AppUiState, vm: AppViewModel, onConnect: () -> Unit) {
     var showNewPost by remember { mutableStateOf(false) }
     var newTitle by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<ContentItem?>(null) }
     if (state.activeSiteId == null) {
-        EmptyState("請先連結網站", "文章會直接讀寫 GitHub repository 的 content/。", null, {})
+        EmptyState("請先連結網站", "文章會直接讀寫 GitHub repository 的 content/。", "連結網站", onConnect, Icons.Default.Folder)
         return
     }
     PullToRefreshBox(

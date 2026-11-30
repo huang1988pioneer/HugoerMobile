@@ -13,7 +13,7 @@ struct ThemesView: View {
                 if let site = appState.activeSite {
                     content(for: site)
                 } else {
-                    NoActiveSiteView()
+                    NoActiveSiteView(icon: "paintpalette", detail: "連結後即可查看與切換網站使用的 Hugo 主題。")
                 }
             }
             .navigationTitle("主題")
@@ -50,6 +50,8 @@ struct ThemesView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(HugoerColor.background)
         .refreshable {
             if let token = appState.token(for: site) {
                 await viewModel.load(site: site, token: token)

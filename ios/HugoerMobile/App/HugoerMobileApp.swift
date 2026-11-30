@@ -2,11 +2,22 @@ import SwiftUI
 import UIKit
 
 enum HugoerColor {
-    /// Copper in dark mode, deeper copper in light mode. Same brand as desktop and Android.
+    static let forest = Color(red: 0.09, green: 0.24, blue: 0.21)
+    static let parchment = Color(red: 0.95, green: 0.80, blue: 0.58)
     static let accent = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 232 / 255, green: 161 / 255, blue: 90 / 255, alpha: 1)
-            : UIColor(red: 140 / 255, green: 78 / 255, blue: 26 / 255, alpha: 1)
+            ? UIColor(red: 0.66, green: 0.82, blue: 0.72, alpha: 1)
+            : UIColor(red: 0.14, green: 0.36, blue: 0.29, alpha: 1)
+    })
+    static let background = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.06, green: 0.11, blue: 0.09, alpha: 1)
+            : UIColor(red: 0.96, green: 0.95, blue: 0.92, alpha: 1)
+    })
+    static let paper = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.10, green: 0.15, blue: 0.12, alpha: 1)
+            : UIColor(red: 1, green: 0.99, blue: 0.96, alpha: 1)
     })
 }
 

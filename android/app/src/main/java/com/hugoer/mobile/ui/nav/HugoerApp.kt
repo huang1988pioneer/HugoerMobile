@@ -10,14 +10,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import com.hugoer.mobile.R
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -69,6 +79,13 @@ internal fun HugoerApp(viewModel: AppViewModel) {
         }
     }
 
+    BackHandler(enabled = settingsOpen || connectOpen || state.editor != null) {
+        when {
+            settingsOpen -> settingsOpen = false
+            connectOpen -> connectOpen = false
+            else -> viewModel.closeEditor()
+        }
+    }
     when {
         settingsOpen -> SettingsScreen(state, viewModel, onBack = { settingsOpen = false })
         connectOpen -> ConnectScreen(state, viewModel, onBack = { connectOpen = false })
@@ -103,26 +120,23 @@ private fun MainShell(
                         .padding(start = 20.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Image(
+                        painterResource(R.drawable.ic_launcher_foreground), null,
+                        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF173E35))
+                    )
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
+                        val home = state.selectedTab == AppTab.SITES
                         Text(
-                            "Hugoer",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            if (home) "Hugoer" else state.selectedTab.label,
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontFamily = if (home) FontFamily.Serif else FontFamily.Default,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Text(
-                            state.selectedTab.label,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        if (activeSite != null) {
-                            Text(
-                                activeSite.fullName,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                        if (!home && activeSite != null) {
+                            Text(activeSite.fullName, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis)
                         }
                     }
                     IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, "設定") }
@@ -141,22 +155,15 @@ private fun MainShell(
                 }
             }
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            if (state.selectedTab == AppTab.SITES) {
-                FloatingActionButton(onClick = onConnect) {
-                    Icon(Icons.Default.Add, "新增網站")
-                }
-            }
-        }
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (state.selectedTab) {
                 AppTab.SITES -> SitesScreen(state, vm, onConnect)
-                AppTab.CONFIG -> ConfigScreen(state, vm)
-                AppTab.THEMES -> ThemesScreen(state, vm)
-                AppTab.CONTENT -> ContentScreen(state, vm)
-                AppTab.GITHUB -> GithubScreen(state, vm)
+                AppTab.CONFIG -> ConfigScreen(state, vm, onConnect)
+                AppTab.THEMES -> ThemesScreen(state, vm, onConnect)
+                AppTab.CONTENT -> ContentScreen(state, vm, onConnect)
+                AppTab.GITHUB -> GithubScreen(state, vm, onConnect)
             }
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
         }

@@ -15,12 +15,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -40,18 +43,23 @@ import com.hugoer.mobile.data.model.ParamFieldItem
 import com.hugoer.mobile.ui.common.ConfigField
 import com.hugoer.mobile.ui.common.EmptyState
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-internal fun ConfigScreen(state: AppUiState, vm: AppViewModel) {
+internal fun ConfigScreen(state: AppUiState, vm: AppViewModel, onConnect: () -> Unit) {
     if (state.activeSiteId == null) {
-        EmptyState("請先連結網站", "設定檔會套用到目前作用中的 GitHub Hugo 網站。", null, {})
+        EmptyState("請先連結網站", "設定檔會套用到目前作用中的 GitHub Hugo 網站。", "連結網站", onConnect, Icons.Default.Tune)
         return
     }
     var segment by rememberSaveable { mutableStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("基本", "Params 表單", "原始 TOML").forEachIndexed { index, label ->
-                if (segment == index) Button(onClick = { segment = index }, modifier = Modifier.weight(1f)) { Text(label) }
-                else OutlinedButton(onClick = { segment = index }, modifier = Modifier.weight(1f)) { Text(label) }
+        val modes = listOf("基本", "Params", "TOML")
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            modes.forEachIndexed { index, label ->
+                SegmentedButton(
+                    selected = segment == index,
+                    onClick = { segment = index },
+                    shape = SegmentedButtonDefaults.itemShape(index, modes.size)
+                ) { Text(label) }
             }
         }
         when (segment) {
