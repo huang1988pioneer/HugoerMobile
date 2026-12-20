@@ -124,7 +124,7 @@ jobs:
       - name: Run Android tests
         run: |
           set -euo pipefail
-          gradle --no-daemon --stacktrace \
+          gradle --no-daemon --max-workers=2 --stacktrace \
             -p android \
             test
 
@@ -136,7 +136,7 @@ jobs:
         run: |
           set -euo pipefail
           release_dir="android/app/build/outputs/apk/release"
-          gradle --no-daemon --stacktrace \
+          gradle --no-daemon --max-workers=2 --stacktrace \
             -p android \
             -PversionName="${{ needs.prepare.outputs.version }}" \
             -PversionCode="${{ github.run_number }}" \
@@ -154,7 +154,7 @@ jobs:
             cp "$unsigned_apk" \
               "dist/HugoerMobile-${{ needs.prepare.outputs.version }}-android-unsigned.apk"
 
-            gradle --no-daemon --stacktrace \
+            gradle --no-daemon --max-workers=2 --stacktrace \
               -p android \
               -PversionName="${{ needs.prepare.outputs.version }}" \
               -PversionCode="${{ github.run_number }}" \
