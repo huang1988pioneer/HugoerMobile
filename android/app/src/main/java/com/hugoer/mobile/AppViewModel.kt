@@ -82,7 +82,9 @@ data class AppUiState(
     val editor: EditorState? = null,
     val verifiedSite: SiteProfile? = null,
     val verificationSummary: String = ""
-)
+) {
+    fun withoutVerification() = copy(verifiedSite = null, verificationSummary = "", error = null)
+}
 
 /**
  * Main MVVM state holder. All remote work is dispatched off the main thread and all UI
@@ -101,9 +103,7 @@ class AppViewModel(
     private val _state = MutableStateFlow(AppUiState())
     val state: StateFlow<AppUiState> = _state.asStateFlow()
 
-    private var verifiedTarget: GitHubRepositoryTarget? = null
-    private var verifiedRepo: GitHubRepoInfo? = null
-    private var verifiedLogin: String? = null
+    private var verificationJob: kotlinx.coroutines.Job? = null
     private var verifiedToken: String = ""
     private val workMutex = Mutex()
     private var searchJob: Job? = null
@@ -168,8 +168,20 @@ class AppViewModel(
         _state.update { it.copy(sites = emptyList(), activeSiteId = null, selectedTab = AppTab.SITES, status = "已清除所有網站與權杖。") }
     }
 
-    fun verifySite(repositoryInput: String, token: String) = launchWork {
-        verifiedTarget = null; verifiedRepo = null; verifiedLogin = null; verifiedToken = ""
+    fun resetVerification() {
+        val job = verificationJob ?: return
+        job.cancel()
+        verificationJob = null
+        verifiedToken = ""
+        _state.update { it.withoutVerification() }
+    }
+
+    fun verifySite(repositoryInput: String, token: String) {
+        resetVerification()
+        verificationJob = startWork { verify(repositoryInput, token) }
+    }
+
+    private suspend fun verify(repositoryInput: String, token: String) {
         val target = GitHubRepositoryTarget.parse(repositoryInput)
         if (!target.isValid) throw UserFacingException(target.errorMessage)
         if (token.isBlank()) throw UserFacingException("請輸入 GitHub Personal Access Token。")
@@ -179,7 +191,7 @@ class AppViewModel(
         val repo = withContext(Dispatchers.IO) { api.getRepoInfo(target.owner, target.repository, token) }
             ?: throw UserFacingException("找不到 repository ${target.owner}/${target.repository}，或此權杖沒有存取權限。")
 
-        verifiedTarget = target; verifiedRepo = repo; verifiedLogin = login; verifiedToken = token
+        verifiedToken = token
         val summary = "已登入為 $login\n權限：${permissionLabel(repo)}\n預設分支：${repo.defaultBranch}\nPages 網址：${target.pagesUrl}"
         val profile = SiteProfile(
             owner = target.owner,
@@ -192,22 +204,20 @@ class AppViewModel(
         _state.update { it.copy(verifiedSite = profile, verificationSummary = summary, status = "連線驗證成功。") }
     }
 
-    fun saveVerifiedSite() = launchWork {
-        val target = verifiedTarget ?: throw UserFacingException("請先驗證連線。")
-        val repo = verifiedRepo ?: throw UserFacingException("請先驗證連線。")
+    fun saveVerifiedSite() {
+        val site = _state.value.verifiedSite ?: return
         val token = verifiedToken
+        resetVerification()
+        launchWork { saveSite(site, token) }
+    }
+
+    private suspend fun saveSite(site: SiteProfile, token: String) {
         val existing = _state.value.sites.firstOrNull {
-            it.owner.equals(target.owner, ignoreCase = true) &&
-                it.repository.equals(target.repository, ignoreCase = true)
+            it.owner.equals(site.owner, ignoreCase = true) &&
+                it.repository.equals(site.repository, ignoreCase = true)
         }
-        val profile = SiteProfile(
-            id = existing?.id ?: java.util.UUID.randomUUID().toString().replace("-", ""),
-            owner = target.owner,
-            repository = target.repository,
-            displayName = target.repository,
-            defaultBranch = repo.defaultBranch,
-            pagesUrl = target.pagesUrl,
-            isUserOrOrganizationSite = target.isUserOrOrganizationSite,
+        val profile = site.copy(
+            id = existing?.id ?: site.id,
             addedAtUtc = existing?.addedAtUtc ?: System.currentTimeMillis()
         )
         val sites = _state.value.sites.filterNot { it.id == profile.id } + profile
@@ -226,7 +236,6 @@ class AppViewModel(
                 status = if (existing == null) "已新增並連結 ${profile.fullName}。" else "已更新 ${profile.fullName} 的連線。"
             )
         }
-        verifiedTarget = null; verifiedRepo = null; verifiedToken = ""
     }
 
     fun loadConfig() = launchWork {
@@ -477,7 +486,11 @@ class AppViewModel(
     }
 
     private fun launchWork(block: suspend () -> Unit) {
-        viewModelScope.launch {
+        startWork(block)
+    }
+
+    private fun startWork(block: suspend () -> Unit): kotlinx.coroutines.Job {
+        return viewModelScope.launch {
             workMutex.withLock {
                 _state.update { it.copy(busy = true, error = null) }
                 try {

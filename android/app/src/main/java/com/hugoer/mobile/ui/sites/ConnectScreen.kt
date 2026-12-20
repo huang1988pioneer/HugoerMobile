@@ -26,8 +26,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -44,8 +46,9 @@ import com.hugoer.mobile.ui.common.ErrorText
 @Composable
 internal fun ConnectScreen(state: AppUiState, vm: AppViewModel, onBack: () -> Unit) {
     var repository by rememberSaveable { mutableStateOf("") }
-    var token by rememberSaveable { mutableStateOf("") }
-    var tokenVisible by rememberSaveable { mutableStateOf(false) }
+    var token by remember { mutableStateOf("") }
+    var tokenVisible by remember { mutableStateOf(false) }
+    DisposableEffect(vm) { onDispose { vm.resetVerification() } }
     Scaffold(topBar = {
         TopAppBar(
             title = { Text("新增網站") },
@@ -60,7 +63,7 @@ internal fun ConnectScreen(state: AppUiState, vm: AppViewModel, onBack: () -> Un
             Text("支援 owner/repo 或完整 GitHub 網址。PAT 僅會以 Android Keystore 加密保存。", color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(
                 repository,
-                { repository = it },
+                { vm.resetVerification(); repository = it },
                 Modifier.fillMaxWidth(),
                 label = { Text("GitHub repository") },
                 placeholder = { Text("owner/repo") },
@@ -69,7 +72,7 @@ internal fun ConnectScreen(state: AppUiState, vm: AppViewModel, onBack: () -> Un
             )
             OutlinedTextField(
                 token,
-                { token = it },
+                { vm.resetVerification(); token = it },
                 Modifier.fillMaxWidth(),
                 label = { Text("GitHub Personal Access Token") },
                 singleLine = true,

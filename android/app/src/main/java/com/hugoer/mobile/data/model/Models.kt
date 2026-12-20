@@ -216,7 +216,7 @@ data class GitHubRepositoryTarget(
                 return invalid("僅支援 owner/repo 或 https://github.com/owner/repository 格式。")
             }
 
-            val segments = (uri.path ?: "").split('/').map { it.trim() }.filter { it.isNotEmpty() }
+            val segments = (uri.rawPath ?: "").removePrefix("/").split('/')
             if (segments.size < 2) {
                 return invalid("請提供完整的 owner 與 repository 名稱。")
             }
@@ -227,7 +227,7 @@ data class GitHubRepositoryTarget(
                 repository = repository.dropLast(4)
             }
 
-            if (!ownerRegex.matcher(owner).matches() || !repoRegex.matcher(repository).matches()) {
+            if (repository == "." || repository == ".." || !ownerRegex.matcher(owner).matches() || !repoRegex.matcher(repository).matches()) {
                 return invalid("GitHub owner 或 repository 名稱格式無效。")
             }
 

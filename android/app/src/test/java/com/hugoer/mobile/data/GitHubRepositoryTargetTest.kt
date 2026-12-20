@@ -8,6 +8,14 @@ import org.junit.Test
 
 class GitHubRepositoryTargetTest {
     @Test
+    fun decodesEachPathSegmentOnce() {
+        assertEquals("site", GitHubRepositoryTarget.parse("owner/%73ite").repository)
+        for (input in listOf("  ", "owner/%25", "owner/%2573ite", "owner%2Fsite", "owner/..", "owner/.")) {
+            assertFalse(input, GitHubRepositoryTarget.parse(input).isValid)
+        }
+    }
+
+    @Test
     fun parsesOwnerRepo() {
         val target = GitHubRepositoryTarget.parse("owner/hugo-site")
         assertTrue(target.isValid)
